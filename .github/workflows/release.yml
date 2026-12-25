@@ -1,0 +1,54 @@
+# A tag v<version> builds the jar and makes a draft release with it.
+# Nothing is public until the draft is published by hand. A change to this file
+# builds the jar too, to test it, and makes no release.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+    # GitHub does not look at the paths for a tag
+    branches: ["**"]
+    paths: [.github/workflows/release.yml]
+permissions:
+  contents: read
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag is the version in gradle.properties
+        if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "v$(sed -n 's/^mod_version=//p' gradle.properties)"
+      - uses: gradle/actions/wrapper-validation@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - run: ./gradlew build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jar
+          path: build/libs/*.jar
+          if-no-files-found: error
+  release:
+    name: Draft release
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: jar
+      # v1.6.0-beta.1 is a pre-release
+      - run: |
+          case "$GITHUB_REF_NAME" in *-*) pre=--prerelease ;; *) pre= ;; esac
+          # the notes are this version's section of the changelog
+          awk -v v="${GITHUB_REF_NAME#v}" '/^## /{on=($2==v);next} on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md says nothing about $GITHUB_REF_NAME"; exit 1; }
+          gh release create "$GITHUB_REF_NAME" combat-tag-*.jar --draft --verify-tag $pre --title "$GITHUB_REF_NAME" --notes-file notes.md --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}

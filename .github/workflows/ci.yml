@@ -1,0 +1,29 @@
+name: CI
+on:
+  # a pull request runs this itself, so a push only counts on main
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: gradle/actions/wrapper-validation@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - run: ./gradlew build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: combat-tag
+          path: build/libs/*.jar
+          if-no-files-found: error

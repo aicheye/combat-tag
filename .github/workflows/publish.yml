@@ -1,0 +1,40 @@
+# Publishing a GitHub release puts its jar on Modrinth. A pre-release goes up as a beta.
+# It needs the secret MODRINTH_TOKEN, a Modrinth token that can create versions.
+name: Publish
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  modrinth:
+    name: Modrinth
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh release download "$GITHUB_REF_NAME" --pattern 'combat-tag-*.jar'
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # P7dR8mSH is Fabric API. The changelog is the text of the release.
+      - run: |
+          test -n "$MODRINTH_TOKEN" || { echo "::error::Add the secret MODRINTH_TOKEN, then run this again"; exit 1; }
+          version="${GITHUB_REF_NAME#v}"
+          jq --arg version "$version" --arg game "$(sed -n 's/^minecraft_versions=//p' gradle.properties)" '{
+            project_id: "BGmYkhnA",
+            name: "Combat Tag \($version)",
+            version_number: $version,
+            changelog: (.release.body // ""),
+            version_type: (if .release.prerelease then "beta" else "release" end),
+            game_versions: ($game | split(",")),
+            loaders: ["fabric"],
+            dependencies: [{project_id: "P7dR8mSH", dependency_type: "required"}],
+            featured: false,
+            file_parts: ["jar"],
+            primary_file: "jar"
+          }' "$GITHUB_EVENT_PATH" > version.json
+          curl --silent --show-error --fail-with-body https://api.modrinth.com/v2/version \
+            --header "Authorization: $MODRINTH_TOKEN" --user-agent "$GITHUB_REPOSITORY" \
+            --form 'data=<version.json;type=application/json' --form "jar=@combat-tag-$version.jar;type=application/java-archive"
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
