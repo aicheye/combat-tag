@@ -8,3 +8,11 @@ pluginManagement {
 		gradlePluginPortal()
 	}
 }
+
+rootProject.name = 'combat-tag'
+
+// Each folder builds a jar for the versions in its minecraft_range. The root project puts them in one jar.
+['1.21.4', '1.21.5', '1.21.6', '26.1', '26.2'].each {
+	include it
+	project(":$it").projectDir = file("versions/$it")
+}

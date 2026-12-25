@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "combat-tag-bundle",
+	"version": "${version}",
+	"name": "Combat Tag (all versions)",
+	"description": "Holds one Combat Tag jar per Minecraft version range. Fabric Loader picks the one that fits.",
+	"authors": [
+		"Sean Yang"
+	],
+	"contact": {
+		"homepage": "https://github.com/aicheye/combat-tag",
+		"sources": "https://github.com/aicheye/combat-tag"
+	},
+	"license": "CC0-1.0",
+	"icon": "icon.png",
+	"environment": "*",
+	"depends": {
+		"minecraft": ">=1.21.4 <26.5-",
+		"combat-tag": "*"
+	},
+	"jars": ${jars}
+}

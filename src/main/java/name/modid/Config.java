@@ -38,8 +38,8 @@ public class Config {
     public static boolean ENABLE_INSTANT_NOTCH_APPLE_PUNISH = false;
     public static boolean ENABLE_ELYTRA_PUNISH = true;
     public static boolean ENABLE_COMBAT_COLOUR = true;
-    public static boolean DISABLE_TEAM_MSG_COMMAND = true;
-    public static boolean DISABLE_TEAM_COMMAND = true;
+    // True when the config was written by a version that used a real "combat" team.
+    public static boolean HAS_OLD_TEAM = false;
     public static List<String> COMMAND_BLACKLIST = List.of("tpa", "tpaccept", "home", "spawn", "back", "warp");
     public static String COMMAND_BLACKLIST_MESSAGE = "You cannot use this command while in combat!";
 
@@ -99,8 +99,6 @@ public class Config {
         configObj.addProperty("EnableInstantNotchApplePunish", ENABLE_INSTANT_NOTCH_APPLE_PUNISH);
         configObj.addProperty("EnableElytraPunish", ENABLE_ELYTRA_PUNISH);
         configObj.addProperty("EnableCombatColour", ENABLE_COMBAT_COLOUR);
-        configObj.addProperty("DisableTeamMsgCommand", DISABLE_TEAM_MSG_COMMAND);
-        configObj.addProperty("DisableTeamCommand", DISABLE_TEAM_COMMAND);
         JsonArray blacklistArray = new JsonArray();
         for (String cmd : COMMAND_BLACKLIST) {
             blacklistArray.add(cmd);
@@ -184,12 +182,7 @@ public class Config {
         if (configObj.get("EnableCombatColour") != null) {
             ENABLE_COMBAT_COLOUR = configObj.get("EnableCombatColour").getAsBoolean();
         }
-        if (configObj.get("DisableTeamMsgCommand") != null) {
-            DISABLE_TEAM_MSG_COMMAND = configObj.get("DisableTeamMsgCommand").getAsBoolean();
-        }
-        if (configObj.get("DisableTeamCommand") != null) {
-            DISABLE_TEAM_COMMAND = configObj.get("DisableTeamCommand").getAsBoolean();
-        }
+        HAS_OLD_TEAM = configObj.has("DisableTeamCommand");
         if (configObj.get("CommandBlacklist") != null) {
             JsonArray arr = configObj.getAsJsonArray("CommandBlacklist");
             List<String> list = new ArrayList<>();

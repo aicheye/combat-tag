@@ -1,15 +1,18 @@
 {
   "required": true,
   "package": "name.modid.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_${java_version}",
   "mixins": [
-    "CommandManagerMixin",
     "LivingEntityMixin",
-    "ServerPlayNetworkHandlerMixin",
-    "ServerPlayerEntityMixin",
-    "UseCooldownComponentMixin"
+    "PlayerListMixin",
+    "PlayerMixin",
+    "SaveDataMixin",
+    "ServerGamePacketListenerImplMixin",
+    "ServerPlayerMixin",
+    "ServerScoreboardMixin",
+    "UseCooldownMixin"
   ],
   "injectors": {
     "defaultRequire": 1
-	}
+  }
 }

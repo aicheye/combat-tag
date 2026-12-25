@@ -2,8 +2,8 @@ package name.modid.events;
 
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.server.level.ServerPlayer;
 
 public interface PlayerDeathCallback {
     Event<PlayerDeathCallback> EVENT = EventFactory.createArrayBacked(PlayerDeathCallback.class,
@@ -13,5 +13,5 @@ public interface PlayerDeathCallback {
                 }
             });
 
-    void onPlayerDeath(ServerPlayerEntity player, DamageSource source);
+    void onPlayerDeath(ServerPlayer player, DamageSource source);
 }

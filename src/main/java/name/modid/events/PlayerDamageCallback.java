@@ -1,7 +1,7 @@
 package name.modid.events;
 
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.server.level.ServerPlayer;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 
@@ -13,5 +13,5 @@ public interface PlayerDamageCallback {
                 }
             });
 
-    void onPlayerDamaged(ServerPlayerEntity player, DamageSource source);
+    void onPlayerDamaged(ServerPlayer player, DamageSource source);
 }

@@ -1,38 +1,34 @@
 package name.modid;
 
-import net.minecraft.entity.player.ItemCooldownManager;
-import net.minecraft.item.Item;
-import net.minecraft.item.Items;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
+import net.minecraft.world.item.ItemCooldowns;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 
 public class CombatCooldownManager {
-    private static final String ENDER_PEARL = "minecraft:ender_pearl";
-    private static final String CHORUS_FRUIT = "minecraft:chorus_fruit";
-    private static final String NOTCH_APPLE = "minecraft:enchanted_golden_apple";
-
-    private static void punishEnderPearlCooldown(ServerPlayerEntity player) {
-        ItemCooldownManager ItemCDM = player.getItemCooldownManager();
-        ItemCDM.set(Identifier.of(ENDER_PEARL), Config.COMBAT_TP_COOLDOWN);
+    private static void punishEnderPearlCooldown(ServerPlayer player) {
+        ItemCooldowns ItemCDM = player.getCooldowns();
+        ItemCDM.addCooldown(new ItemStack(Items.ENDER_PEARL), Config.COMBAT_TP_COOLDOWN);
     }
 
-    private static void punishChorusFruitCooldown(ServerPlayerEntity player) {
-        ItemCooldownManager ItemCDM = player.getItemCooldownManager();
-        ItemCDM.set(Identifier.of(CHORUS_FRUIT), Config.COMBAT_TP_COOLDOWN);
+    private static void punishChorusFruitCooldown(ServerPlayer player) {
+        ItemCooldowns ItemCDM = player.getCooldowns();
+        ItemCDM.addCooldown(new ItemStack(Items.CHORUS_FRUIT), Config.COMBAT_TP_COOLDOWN);
     }
 
-    private static void punishTpCooldown(ServerPlayerEntity player) {
+    private static void punishTpCooldown(ServerPlayer player) {
         punishEnderPearlCooldown(player);
         punishChorusFruitCooldown(player);
     }
 
-    private static void punishNotchAppleCooldown(ServerPlayerEntity player) {
-        ItemCooldownManager ItemCDM = player.getItemCooldownManager();
-        ItemCDM.set(Identifier.of(NOTCH_APPLE), Config.COMBAT_NOTCH_APPLE_COOLDOWN);
+    private static void punishNotchAppleCooldown(ServerPlayer player) {
+        ItemCooldowns ItemCDM = player.getCooldowns();
+        ItemCDM.addCooldown(new ItemStack(Items.ENCHANTED_GOLDEN_APPLE), Config.COMBAT_NOTCH_APPLE_COOLDOWN);
     }
 
-    public static void tagCooldowns(ServerPlayerEntity player) {
+    public static void tagCooldowns(ServerPlayer player) {
         if (Config.ENABLE_INSTANT_TP_PUNISH) {
             punishTpCooldown(player);
         }
@@ -42,14 +38,14 @@ public class CombatCooldownManager {
         }
     }
 
-    private static boolean activeItemMatches(ServerPlayerEntity player, Item item) {
-        return (player.getActiveHand().equals(Hand.MAIN_HAND) &&
-                player.getMainHandStack().getItem().equals(item)) ||
-                (player.getActiveHand().equals(Hand.OFF_HAND) &&
-                        player.getOffHandStack().getItem().equals(item));
+    private static boolean activeItemMatches(ServerPlayer player, Item item) {
+        return (player.getUsedItemHand().equals(InteractionHand.MAIN_HAND) &&
+                player.getMainHandItem().getItem().equals(item)) ||
+                (player.getUsedItemHand().equals(InteractionHand.OFF_HAND) &&
+                        player.getOffhandItem().getItem().equals(item));
     }
 
-    public static void consumeCooldowns(ServerPlayerEntity player) {
+    public static void consumeCooldowns(ServerPlayer player) {
         if (Config.ENABLE_NOTCH_APPLE_PUNISH) {
             if (activeItemMatches(player, Items.ENCHANTED_GOLDEN_APPLE)) {
                 punishNotchAppleCooldown(player);

@@ -1,28 +1,32 @@
 package name.modid;
 
-import net.minecraft.entity.boss.BossBar;
-import net.minecraft.entity.boss.ServerBossBar;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerPlayer;
 
-public class CombatBar extends ServerBossBar {
-    ServerPlayerEntity owner;
+public class CombatBar {
+    private final ServerPlayer owner;
+    private final ServerBossEvent bar;
 
-    public CombatBar(ServerPlayerEntity player) {
-        super(Text.literal("Combat Tag").formatted(Formatting.RED), BossBar.Color.RED, BossBar.Style.PROGRESS);
-        this.addPlayer(player);
+    public CombatBar(ServerPlayer player) {
         owner = player;
+        bar = VersionCompat.createRedBar(Component.literal("Combat Tag").withStyle(ChatFormatting.RED));
+        bar.addPlayer(player);
     }
 
     public void update(float progress) {
-        this.setVisible(true);
-        this.addPlayer(owner);
-        this.setPercent(progress);
+        bar.setVisible(true);
+        bar.addPlayer(owner);
+        bar.setProgress(progress);
+    }
+
+    public boolean isVisible() {
+        return bar.isVisible();
     }
 
     public void remove() {
-        this.setVisible(false);
-        this.clearPlayers();
+        bar.setVisible(false);
+        bar.removeAllPlayers();
     }
 }

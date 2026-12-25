@@ -1,32 +1,30 @@
 package name.modid;
 
-import name.modid.access.ServerPlayerEntityAccess;
+import name.modid.access.ServerPlayerAccess;
 import name.modid.events.PlayerAttackCallback;
 import name.modid.events.PlayerDamageCallback;
 import name.modid.events.PlayerDeathCallback;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.damage.DamageType;
-import net.minecraft.entity.damage.DamageTypes;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.Items;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.server.level.ServerPlayer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 
 public class CombatTag implements ModInitializer {
@@ -83,15 +81,17 @@ public class CombatTag implements ModInitializer {
 		PlayerAttackCallback.EVENT.register(CombatTag::onPlayerAttack);
 
 		if (Config.ENABLE_COMBAT_COLOUR) {
-			ServerTickEvents.END_SERVER_TICK.register(ScoreboardManager::tickScoreboard);
+			ServerLifecycleEvents.SERVER_STARTED.register(CombatColour::removeOldTeam);
+			ServerTickEvents.END_SERVER_TICK.register(CombatColour::tick);
+			ServerLifecycleEvents.SERVER_STOPPED.register(server -> CombatColour.reset());
 		}
 		ServerTickEvents.END_SERVER_TICK.register(CombatBarManager::tickCombatBars);
 
 		LOGGER.info("[{}] listening on event channels", MOD_ID);
 	}
 
-	private static void combatTag(ServerPlayerEntity player) {
-		if (!player.isPartOfGame()) {
+	private static void combatTag(ServerPlayer player) {
+		if (!player.canBeSeenByAnyone()) {
 			LOGGER.warn("[{}] combat tag called on player {} who is not part of the game", MOD_ID, player.getName().getString());
 			return;
 		}
@@ -101,7 +101,7 @@ public class CombatTag implements ModInitializer {
 			return;
 		}
 
-		ServerPlayerEntityAccess combatAccessor = (ServerPlayerEntityAccess) player;
+		ServerPlayerAccess combatAccessor = (ServerPlayerAccess) player;
 
 		if (!combatAccessor.combat_tag$inCombat()) {
 			LOGGER.info("[{}] combat tagged {}", MOD_ID, player.getName().getString());
@@ -114,12 +114,12 @@ public class CombatTag implements ModInitializer {
 		}
 
 		if (Config.ENABLE_ELYTRA_PUNISH) {
-			player.stopGliding();
+			player.stopFallFlying();
 		}
 	}
 
-	public static void removeCombatTag(ServerPlayerEntity player) {
-		ServerPlayerEntityAccess combatAccessor = (ServerPlayerEntityAccess) player;
+	public static void removeCombatTag(ServerPlayer player) {
+		ServerPlayerAccess combatAccessor = (ServerPlayerAccess) player;
 
 		if (combatAccessor.combat_tag$inCombat()) {
 			LOGGER.info("[{}] removed combat tag from {}", MOD_ID, player.getName().getString());
@@ -128,37 +128,35 @@ public class CombatTag implements ModInitializer {
 		combatAccessor.combat_tag$setCombat(false);
 	}
 
-	private static void onPlayerDeath(ServerPlayerEntity player, DamageSource source) {
+	private static void onPlayerDeath(ServerPlayer player, DamageSource source) {
 		removeCombatTag(player);
 	}
 
-	private static void onPlayerDamage(ServerPlayerEntity player, DamageSource source) {
-		ServerPlayerEntity attacker = null;
+	private static void onPlayerDamage(ServerPlayer player, DamageSource source) {
+		ServerPlayer attacker = null;
 
-		if (source.getAttacker() instanceof ServerPlayerEntity serverPlayerEntity) {
-            attacker = serverPlayerEntity;
-		} else if (source.getAttacker() instanceof ProjectileEntity projectile &&
-				projectile.getOwner() instanceof ServerPlayerEntity serverPlayerEntity) {
-			attacker = serverPlayerEntity;
+		if (source.getEntity() instanceof ServerPlayer serverPlayer) {
+            attacker = serverPlayer;
+		} else if (source.getEntity() instanceof Projectile projectile &&
+				projectile.getOwner() instanceof ServerPlayer serverPlayer) {
+			attacker = serverPlayer;
 		}
 
 		if (attacker != null && !attacker.equals(player)) {
 			if (Config.ONLY_TAG_WEAPONS) {
 				try {
-					LOGGER.info("[{}] player damaged by weapon {}", MOD_ID, Objects.requireNonNull(source.getWeaponStack()).getItem().toString());
-					LOGGER.info("[{}] player damaged by damage type {}", MOD_ID, source.getType().toString());
-					if (!(weapons.contains(Objects.requireNonNull(source.getWeaponStack()).getItem()))) {
+					LOGGER.info("[{}] player damaged by weapon {}", MOD_ID, Objects.requireNonNull(source.getWeaponItem()).getItem().toString());
+					LOGGER.info("[{}] player damaged by damage type {}", MOD_ID, source.type().toString());
+					if (!(weapons.contains(Objects.requireNonNull(source.getWeaponItem()).getItem()))) {
 						// check if damage type is explosion
-						Optional<RegistryKey<DamageType>> damageTypeKey = source.getTypeRegistryEntry().getKey();
-						if (damageTypeKey.isPresent() && !(damageTypeKey.get().equals(DamageTypes.PLAYER_EXPLOSION))) {
+						if (!source.is(DamageTypes.PLAYER_EXPLOSION)) {
 							// exit early
 							return;
 						}
 					}
 				} catch (NullPointerException ignored) {
 					// check if damage type is explosion
-					Optional<RegistryKey<DamageType>> damageTypeKey = source.getTypeRegistryEntry().getKey();
-					if (damageTypeKey.isPresent() && !(damageTypeKey.get().equals(DamageTypes.PLAYER_EXPLOSION))) {
+					if (!source.is(DamageTypes.PLAYER_EXPLOSION)) {
 						// exit early
 						return;
 					}
@@ -177,21 +175,21 @@ public class CombatTag implements ModInitializer {
 			return;
 		}
 
-		if (source.getAttacker() instanceof LivingEntity) {
+		if (source.getEntity() instanceof LivingEntity) {
 			combatTag(player);
-		} else if (source.getAttacker() instanceof ProjectileEntity projectile &&
+		} else if (source.getEntity() instanceof Projectile projectile &&
 				projectile.getOwner() instanceof LivingEntity) {
 			combatTag(player);
 		}
 	}
 
-	private static void onPlayerAttack(ServerPlayerEntity player, Entity target) {
+	private static void onPlayerAttack(ServerPlayer player, Entity target) {
 		if (Config.ENABLE_PVE_TAG_ON_ATTACK && target instanceof LivingEntity && !player.equals(target)) {
 			combatTag(player);
 		}
 	}
 
-	public static void logoutPunish(ServerPlayerEntity player) {
+	public static void logoutPunish(ServerPlayer player) {
 		if (Config.ENABLE_HEALTH_PUNISH) {
 			player.setHealth(Config.HEALTH_REMAINING_PUNISH);
 		}
@@ -199,12 +197,12 @@ public class CombatTag implements ModInitializer {
 			player.setAbsorptionAmount(Config.ABSORPTION_REMAINING_PUNISH);
 		}
 		if (Config.ENABLE_POISON_PUNISH) {
-			StatusEffectInstance poison = new StatusEffectInstance(
-					StatusEffects.POISON,
+			MobEffectInstance poison = new MobEffectInstance(
+					MobEffects.POISON,
 					Config.POISON_DURATION,
 					Config.POISON_AMPLIFIER
 			);
-			player.addStatusEffect(poison);
+			player.addEffect(poison);
 		}
 	}
 }

@@ -1,91 +1,98 @@
-//file:noinspection GroovyAssignabilityCheck
+import groovy.json.JsonOutput
+
 plugins {
-	id 'fabric-loom' version '1.13.3'
-	id 'maven-publish'
+	id 'base'
+	id 'net.fabricmc.fabric-loom' version '1.20.2' apply false
 }
 
 version = project.mod_version
-group = project.maven_group
 
-base {
-	archivesName = project.archives_base_name
+// The jar to release. It holds the jar of every subproject below.
+def innerJars = []
+def bundle = tasks.register('bundle', Jar) {
+	archiveBaseName = project.archives_base_name
+	destinationDirectory = layout.buildDirectory.dir('libs')
+
+	from('LICENSE') {
+		rename { "${it}_${project.archives_base_name}" }
+	}
+	from('src/main/resources/assets/combat-tag/icon.png')
+	from('src/bundle') {
+		inputs.property 'version', project.version
+		inputs.property 'innerJars', innerJars
+		expand version: project.version, jars: JsonOutput.toJson(innerJars.collect { [file: "META-INF/jars/$it"] })
+	}
 }
+assemble.dependsOn bundle
 
-repositories {
-	// Add repositories to retrieve artifacts from in here.
-	// You should only use this when depending on other mods because
-	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
-	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
-	// for more information about repositories.
-}
+subprojects {
+	// Minecraft 26.1 and later is not obfuscated, so only older versions need remapping.
+	def obfuscated = project.minecraft_version.startsWith('1.')
+	def javaVersion = project.java_version as int
 
-loom {
-	splitEnvironmentSourceSets()
+	apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
-	mods {
-		"combat-tag" {
-			sourceSet sourceSets.main
-			sourceSet sourceSets.client
+	version = "${project.mod_version}+${project.minecraft_label}"
+	group = project.maven_group
+
+	base {
+		archivesName = project.archives_base_name
+	}
+
+	// Shared code. The version's own src folder adds the parts that differ.
+	sourceSets.main {
+		java.srcDir rootProject.file('src/main/java')
+		resources.srcDir rootProject.file('src/main/resources')
+	}
+
+	dependencies {
+		minecraft "com.mojang:minecraft:${project.minecraft_version}"
+
+		if (obfuscated) {
+			mappings loom.officialMojangMappings()
+			modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+			modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+		} else {
+			implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+			implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 		}
 	}
 
-}
+	processResources {
+		def values = [
+			version        : project.version,
+			minecraft_range: project.minecraft_range,
+			java_version   : project.java_version
+		]
+		inputs.properties values
 
-dependencies {
-	// To change the versions see the gradle.properties file
-	minecraft "net.minecraft:minecraft:${project.minecraft_version}"
-	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-
-	// Fabric API. This is technically optional, but you probably want it anyway.
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-	
-}
-
-processResources {
-	inputs.property "version", project.version
-
-	filesMatching("fabric.mod.json") {
-		expand "version": inputs.properties.version
-	}
-}
-
-tasks.withType(JavaCompile).configureEach {
-	it.options.release = 21
-}
-
-java {
-	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
-	// if it is present.
-	// If you remove this line, sources will not be generated.
-	withSourcesJar()
-
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
-}
-
-jar {
-	inputs.property "archivesName", project.base.archivesName
-
-	from("LICENSE") {
-		rename { "${it}_${inputs.properties.archivesName}"}
-	}
-}
-
-// configure the maven publication
-publishing {
-	publications {
-		create("mavenJava", MavenPublication) {
-			artifactId = project.archives_base_name
-			from components.java
+		filesMatching(['fabric.mod.json', 'combat-tag.mixins.json']) {
+			expand values
 		}
 	}
 
-	// See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
-	repositories {
-		// Add repositories to publish to here.
-		// Notice: This block does NOT have the same function as the block in the top level.
-		// The repositories here will be used for publishing your artifact, not for
-		// retrieving dependencies.
+	tasks.withType(JavaCompile).configureEach {
+		options.release = javaVersion
+	}
+
+	java {
+		withSourcesJar()
+
+		sourceCompatibility = JavaVersion.toVersion(javaVersion)
+		targetCompatibility = JavaVersion.toVersion(javaVersion)
+	}
+
+	jar {
+		from(rootProject.file('LICENSE')) {
+			rename { "${it}_${project.archives_base_name}" }
+		}
+	}
+
+	def finalJar = tasks.named(obfuscated ? 'remapJar' : 'jar')
+	innerJars << "${project.archives_base_name}-${project.version}.jar".toString()
+	bundle.configure {
+		from(finalJar) {
+			into 'META-INF/jars'
+		}
 	}
 }

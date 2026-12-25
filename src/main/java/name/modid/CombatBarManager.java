@@ -1,16 +1,16 @@
 package name.modid;
 
-import name.modid.access.ServerPlayerEntityAccess;
+import name.modid.access.ServerPlayerAccess;
 
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.level.ServerPlayer;
 
 import java.util.HashMap;
 
 public class CombatBarManager {
-    private static final HashMap<ServerPlayerEntity, CombatBar> combatBars = new HashMap<>();
+    private static final HashMap<ServerPlayer, CombatBar> combatBars = new HashMap<>();
 
-    public static void updateCombatBar(ServerPlayerEntity player, float progress) {
+    public static void updateCombatBar(ServerPlayer player, float progress) {
         CombatBar combatBar;
 
         if (combatBars.containsKey(player)) {
@@ -24,8 +24,8 @@ public class CombatBarManager {
     }
 
     public static void tickCombatBars(MinecraftServer server) {
-        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-            ServerPlayerEntityAccess combatAccessor = (ServerPlayerEntityAccess) player;
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            ServerPlayerAccess combatAccessor = (ServerPlayerAccess) player;
 
             if (combatAccessor.combat_tag$inCombat()) {
                 float progress = combatAccessor.combat_tag$getProgress();

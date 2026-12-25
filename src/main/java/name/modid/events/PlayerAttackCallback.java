@@ -2,8 +2,8 @@ package name.modid.events;
 
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
-import net.minecraft.entity.Entity;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.server.level.ServerPlayer;
 
 public interface PlayerAttackCallback {
     Event<PlayerAttackCallback> EVENT = EventFactory.createArrayBacked(PlayerAttackCallback.class,
@@ -13,5 +13,5 @@ public interface PlayerAttackCallback {
                 }
             });
 
-    void onPlayerAttack(ServerPlayerEntity player, Entity target);
+    void onPlayerAttack(ServerPlayer player, Entity target);
 }

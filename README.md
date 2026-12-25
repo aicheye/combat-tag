@@ -1,5 +1,5 @@
 [![Modrinth](https://img.shields.io/badge/dynamic/json?labelColor=black&color=grey&label=&suffix=%20downloads&query=downloads&url=https://api.modrinth.com/v2/project/BGmYkhnA&style=flat&logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAJPUExURQAAABvZahWnUha1WAYzGQlHIxvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZahvZav///9ScwmYAAADDdFJOUwAAAAAAAA8zW3uOYwIBK3rB6Pn+ml18KiGL5HEDquOIH07R/UzKz2zu+uLHIibtafWkVCMNBRqg7/RQuT8EQbvT+5ETDBSU/NAgCSdZlcQKii7mtxJY5fF/7D1SRkB+EcWh4UilOOtPMdTCR1PqN969vmGDCw7G4DSSsAcGHrSPr3bds5CEwDKoXumcZdwcG4KmjayX32A79pjOqRjIFoXynVYVgPi6qxDnL78p2obVJFquNbGZCPdyvHPZ1yhuh8s+iRzcsrEAAAABYktHRMQUDBvhAAAAB3RJTUUH5wQXDwgZWDUtiQAAAqRJREFUOMttU/k7lFEU/k4L4hsxtNAnhRgiJZOiSfbI2oJpmRFCi2kV0aaNVLTIEpVISmnf97r/WO+534yZnqfzw73vOe+559xz7rmKIoVYvLx95vj6qUSqVBW3sGrwnxsQaAwSwcDz5i9g0wxPfmFIqJCyiEgLE4vDl7iD8PGlETotIqOQahlAdJTLA5sWY5JsbNzysHiihEBWViRqRDOlgyFmJVtMq5JWJ5vhvyZlLevrEmUILKl8PihtvYWcYt6QLmNwFjjEb4SSkZnlZLO5yJzcPBg35bODwZfPZxYwWbC5sKjYzwBUkssxSg1wKNsCtHUb89vTy3GwopBxDmcJ9YdDJYB1B9t2WmUtcbtkqt18Mxsp9irsezS2VEu+uka/mqUWSrFd2VsnhLEetoZ9TFv3HwCexdUdjBWi0aH4YTuEvtoPM3/EO1nnuTpEjD2qHIM54DhR0wmA5hZySzIntyknsbZyi8IB0tp07tRpBDKfgeWsdDjHDlFGRIjnl3O0t573gcMFUBeVS1gvlxB1dOZxv0pIu9IF01UDZRdjr1SuZQhxvbvnRrmsMePmrdsrGPRaKP8OLtmn9KM7A4N3xb8yNExUb5RlZt2btpZbXajzPoYkBaDKrtADp3HkYdloo56ndgx37UcHxSP0tIWBGH9cg1nx6TJFTNhS7eCfcA1PJ+GgDbLDs2GuX3V05Ohj0xYSBGumyq/yfApw4EWTRxPJqxQvIF6+ks9Gr0d4nN+8Nbhoi+NdJEwVSc6hVNvHOUvg+5qeDxoP3GQz6x8/qXLuZ6Op7SPy+gNTnydSELabk1Z8Mbs/hlr4dbobfUgxJMS3UdXza9H33jqnA3/OH41FCZ7/l7HW8vOXiWc9GvPf06D953/T2O/EP8HBNtcH0Zm/lqFNUgTAex4AAAAldEVYdGRhdGU6Y3JlYXRlADIwMjMtMDQtMjNUMTU6MDg6MjQrMDA6MDAE5dOaAAAAJXRFWHRkYXRlOm1vZGlmeQAyMDIzLTA0LTIzVDE1OjA4OjI0KzAwOjAwdbhrJgAAACh0RVh0ZGF0ZTp0aW1lc3RhbXAAMjAyMy0wNC0yM1QxNTowODoyNSswMDowMITaQU0AAAAASUVORK5CYII=)]([project_link](https://modrinth.com/project/BGmYkhnA))\
-[![Modrinth](https://img.shields.io/badge/Available_for-1.21.4~1.21.11-4bab62)]([project_link](https://modrinth.com/project/BGmYkhnA))
+[![Modrinth](https://img.shields.io/badge/Available_for-1.21.4~26.4.1-4bab62)]([project_link](https://modrinth.com/project/BGmYkhnA))
 
 ### **A lightweight fabric server mod to make PvP fairer and prevent combat-logging.**
 _Ethically sourced and GMO-free!_ Consider downloading on [Modrinth](https://modrinth.com/project/BGmYkhnA) to support this project.
@@ -26,9 +26,8 @@ _Ethically sourced and GMO-free!_ Consider downloading on [Modrinth](https://mod
 ### Note:
 An unexpected server shutdown **will** count as a disconnect (stopping the server gracefully will not).
 
-By default, /teammsg and /team are disabled
-- All players in combat are put on a "combat" team for the sake of username colouring
-- Disabling username colouring also re-enables these commands
+The red username is only sent to players' games. It does not change real teams, so `/team` and `/teammsg` work as normal.
+- To block team chat during combat, add `"teammsg"` and `"tm"` to `CommandBlacklist`
 
 ## Configuration Options
 Found in `./config/CombatTag.json`
@@ -55,16 +54,23 @@ Found in `./config/CombatTag.json`
 |EnableInstantNotchApplePunish|Boolean|false|Whether the enchanted golden apple cooldown should be activated immediately upon entering combat|
 |EnableElytraPunish|Boolean|true|Whether elytra should be disabled during combat|
 |EnableCombatColour|Boolean|true|Whether players in combat should appear red (spectral arrows, scoreboard, username in chat, etc.)|
-|DisableTeamMsgCommand*|Boolean|true|Whether players should be allowed to use /teammsg|
-|DisableTeamCommand*|Boolean|true|Whether players should be allowed to use /team|
 |CommandBlacklist|String[]|["tpa", "tpaccept", "home", "spawn", "back", "warp"]|Commands that are blocked while in combat|
 |CommandBlacklistMessage|String|"You cannot use this command while in combat!"|Message shown when a blacklisted command is blocked|
-
-*Warning: disabling these options may allow players in combat to message each other or leave the combat team and lose their colour
 
 ## Requirements
 - Fabric loader
 - Fabric API
-- Minecraft 1.21.4 or later
-  - May work with older versions (build yourself to test: see [here](https://fabricmc.net/develop/) for more)
-- Java 21 or later
+- Minecraft 1.21.4 to 26.4.1
+- Java 21 or later (Java 25 or later for Minecraft 26.1 and up)
+
+## Develop
+Run `./gradlew build` with Java 25. The jar is `build/libs/combat-tag-<version>.jar`, and it runs on every supported Minecraft version.
+
+The shared code is in `src`. Code that differs between Minecraft versions is in `versions/<version>`, and each folder covers the `minecraft_range` in its `gradle.properties`.
+
+Commit titles follow [Conventional Commits](https://www.conventionalcommits.org), such as `fix: keep the name red after a team change`.
+
+To release:
+1. Set `mod_version` in `gradle.properties` and add that version to `CHANGELOG.md`
+2. Push a signed tag that matches it, such as `git tag -s v1.6.0 -m v1.6.0`
+3. GitHub builds the jar into a draft release. Publishing the draft also publishes it to Modrinth
