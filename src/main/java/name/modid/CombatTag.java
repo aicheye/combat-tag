@@ -9,6 +9,8 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.damagesource.DamageSource;
@@ -24,6 +26,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 
@@ -108,14 +115,44 @@ public class CombatTag implements ModInitializer {
 		}
 
 		combatAccessor.combat_tag$setCombat(true);
-
-		if (Config.ENABLE_INSTANT_TP_PUNISH) {
-			CombatCooldownManager.tagCooldowns(player);
-		}
+		warnOnce(player, combatAccessor);
+		CombatCooldownManager.tagCooldowns(player);
 
 		if (Config.ENABLE_ELYTRA_PUNISH) {
 			player.stopFallFlying();
 		}
+	}
+
+	/** Tells a player what quitting costs, the first time they are ever in combat. */
+	private static void warnOnce(ServerPlayer player, ServerPlayerAccess combatAccessor) {
+		if (!Config.ENABLE_QUIT_WARNING || combatAccessor.combat_tag$isWarned()) return;
+
+		String cost = quitCost();
+		if (cost == null) return;
+
+		player.sendSystemMessage(Component.literal(
+				"You are in combat! If you quit before the red bar runs out, you will " + cost + "."
+		).withStyle(ChatFormatting.RED), false);
+		combatAccessor.combat_tag$setWarned(true);
+	}
+
+	/** Describes the enabled punishments, or returns null if quitting costs nothing. */
+	private static String quitCost() {
+		if (Config.ENABLE_HEALTH_PUNISH && Config.HEALTH_REMAINING_PUNISH <= 0) return "die";
+
+		List<String> costs = new ArrayList<>();
+		if (Config.ENABLE_HEALTH_PUNISH) {
+			float hearts = Config.HEALTH_REMAINING_PUNISH / 2;
+			costs.add(hearts == 0.5F ? "half a heart" : hearts == 1 ? "1 heart" : number(hearts) + " hearts");
+		}
+		if (Config.ENABLE_POISON_PUNISH && Config.POISON_DURATION > 0) {
+			costs.add("poison for " + number(Config.POISON_DURATION / 20F) + " seconds");
+		}
+		return costs.isEmpty() ? null : "come back with " + String.join(" and ", costs);
+	}
+
+	private static String number(float value) {
+		return new DecimalFormat("0.#", DecimalFormatSymbols.getInstance(Locale.ROOT)).format(value);
 	}
 
 	public static void removeCombatTag(ServerPlayer player) {
@@ -143,6 +180,9 @@ public class CombatTag implements ModInitializer {
 		}
 
 		if (attacker != null && !attacker.equals(player)) {
+			// PvP is off, they are teammates without friendly fire, or the target is in creative
+			if (!attacker.canHarmPlayer(player) || player.isCreative()) return;
+
 			if (Config.ONLY_TAG_WEAPONS) {
 				try {
 					LOGGER.info("[{}] player damaged by weapon {}", MOD_ID, Objects.requireNonNull(source.getWeaponItem()).getItem().toString());
@@ -191,10 +231,10 @@ public class CombatTag implements ModInitializer {
 
 	public static void logoutPunish(ServerPlayer player) {
 		if (Config.ENABLE_HEALTH_PUNISH) {
-			player.setHealth(Config.HEALTH_REMAINING_PUNISH);
+			player.setHealth(Math.min(player.getHealth(), Config.HEALTH_REMAINING_PUNISH));
 		}
 		if (Config.ENABLE_ABSORPTION_PUNISH) {
-			player.setAbsorptionAmount(Config.ABSORPTION_REMAINING_PUNISH);
+			player.setAbsorptionAmount(Math.min(player.getAbsorptionAmount(), Config.ABSORPTION_REMAINING_PUNISH));
 		}
 		if (Config.ENABLE_POISON_PUNISH) {
 			MobEffectInstance poison = new MobEffectInstance(

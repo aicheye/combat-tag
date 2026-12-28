@@ -23,6 +23,11 @@ public class CombatBarManager {
         combatBar.update(progress);
     }
 
+    public static void remove(ServerPlayer player) {
+        CombatBar combatBar = combatBars.remove(player);
+        if (combatBar != null) combatBar.remove();
+    }
+
     public static void tickCombatBars(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             ServerPlayerAccess combatAccessor = (ServerPlayerAccess) player;
@@ -31,10 +36,7 @@ public class CombatBarManager {
                 float progress = combatAccessor.combat_tag$getProgress();
                 updateCombatBar(player, progress);
             } else {
-                CombatBar combatBar = combatBars.get(player);
-                if (combatBar != null && combatBar.isVisible()) {
-                    combatBar.remove();
-                }
+                remove(player);
             }
         }
     }

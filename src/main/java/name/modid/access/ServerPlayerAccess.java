@@ -6,4 +6,6 @@ public interface ServerPlayerAccess {
     int combat_tag$getTicks();
     void combat_tag$setTicks(int ticks);
     float combat_tag$getProgress();
+    boolean combat_tag$isWarned();
+    void combat_tag$setWarned(boolean warned);
 }

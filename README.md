@@ -20,6 +20,7 @@ _Ethically sourced and GMO-free!_ Consider downloading on [Modrinth](https://mod
   - Elytras disabled while combat tagged
   - Command blacklist (e.g., /home, /spawn, /tpa)
   - Red username
+  - Private chat message the first time a player is in combat, saying what quitting will cost
   - Bar to indicate how long until the player's combat tag expires
 - **Fully configurable**
 
@@ -54,6 +55,7 @@ Found in `./config/CombatTag.json`
 |EnableInstantNotchApplePunish|Boolean|false|Whether the enchanted golden apple cooldown should be activated immediately upon entering combat|
 |EnableElytraPunish|Boolean|true|Whether elytra should be disabled during combat|
 |EnableCombatColour|Boolean|true|Whether players in combat should appear red (spectral arrows, scoreboard, username in chat, etc.)|
+|EnableQuitWarning|Boolean|true|Whether a player is told in chat what quitting costs, the first time they are in combat|
 |CommandBlacklist|String[]|["tpa", "tpaccept", "home", "spawn", "back", "warp"]|Commands that are blocked while in combat|
 |CommandBlacklistMessage|String|"You cannot use this command while in combat!"|Message shown when a blacklisted command is blocked|
 

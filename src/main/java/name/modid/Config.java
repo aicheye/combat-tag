@@ -38,6 +38,7 @@ public class Config {
     public static boolean ENABLE_INSTANT_NOTCH_APPLE_PUNISH = false;
     public static boolean ENABLE_ELYTRA_PUNISH = true;
     public static boolean ENABLE_COMBAT_COLOUR = true;
+    public static boolean ENABLE_QUIT_WARNING = true;
     // True when the config was written by a version that used a real "combat" team.
     public static boolean HAS_OLD_TEAM = false;
     public static List<String> COMMAND_BLACKLIST = List.of("tpa", "tpaccept", "home", "spawn", "back", "warp");
@@ -99,6 +100,7 @@ public class Config {
         configObj.addProperty("EnableInstantNotchApplePunish", ENABLE_INSTANT_NOTCH_APPLE_PUNISH);
         configObj.addProperty("EnableElytraPunish", ENABLE_ELYTRA_PUNISH);
         configObj.addProperty("EnableCombatColour", ENABLE_COMBAT_COLOUR);
+        configObj.addProperty("EnableQuitWarning", ENABLE_QUIT_WARNING);
         JsonArray blacklistArray = new JsonArray();
         for (String cmd : COMMAND_BLACKLIST) {
             blacklistArray.add(cmd);
@@ -181,6 +183,9 @@ public class Config {
         }
         if (configObj.get("EnableCombatColour") != null) {
             ENABLE_COMBAT_COLOUR = configObj.get("EnableCombatColour").getAsBoolean();
+        }
+        if (configObj.get("EnableQuitWarning") != null) {
+            ENABLE_QUIT_WARNING = configObj.get("EnableQuitWarning").getAsBoolean();
         }
         HAS_OLD_TEAM = configObj.has("DisableTeamCommand");
         if (configObj.get("CommandBlacklist") != null) {

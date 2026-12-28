@@ -21,10 +21,6 @@ public class CombatBar {
         bar.setProgress(progress);
     }
 
-    public boolean isVisible() {
-        return bar.isVisible();
-    }
-
     public void remove() {
         bar.setVisible(false);
         bar.removeAllPlayers();
