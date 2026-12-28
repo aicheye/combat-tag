@@ -4,6 +4,8 @@
 
 - The first time a player is in combat, a private chat message says what quitting will cost.
   Set `EnableQuitWarning` to `false` to turn it off.
+- When `HealthRemainingPunish` is 0, a player who quits in combat now dies right away and
+  drops their items, instead of when they next log in.
 - Hits that cannot hurt no longer tag anyone: PvP off, friendly fire off, or a target in creative.
 - The combat tag now stays when a player leaves the End through the portal.
 - Quitting in combat no longer heals a player who had less than `HealthRemainingPunish`.

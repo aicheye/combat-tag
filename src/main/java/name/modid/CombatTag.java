@@ -229,7 +229,14 @@ public class CombatTag implements ModInitializer {
 		}
 	}
 
+	/** Runs before the player is saved and removed, so a death here drops their items right away. */
 	public static void logoutPunish(ServerPlayer player) {
+		if (Config.ENABLE_HEALTH_PUNISH && Config.HEALTH_REMAINING_PUNISH <= 0) {
+			player.setHealth(0);
+			player.die(player.damageSources().genericKill());
+			return;
+		}
+
 		if (Config.ENABLE_HEALTH_PUNISH) {
 			player.setHealth(Math.min(player.getHealth(), Config.HEALTH_REMAINING_PUNISH));
 		}

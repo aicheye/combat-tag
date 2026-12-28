@@ -9,7 +9,7 @@ _Ethically sourced and GMO-free!_ Consider downloading on [Modrinth](https://mod
 ## Features:
 - Compatible with PvP and PvE
 - Combat disconnect punishing
-  - Reduced health to half a heart (can be configured to instantly kill)
+  - Reduced health to half a heart (set `HealthRemainingPunish` to 0 to kill them before they leave)
   - Reduced absorption
   - Poison
 - While combat tagged
