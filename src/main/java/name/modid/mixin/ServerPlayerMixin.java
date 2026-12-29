@@ -2,6 +2,7 @@ package name.modid.mixin;
 
 import name.modid.CombatTag;
 import name.modid.Config;
+import name.modid.CombatBarManager;
 import name.modid.CombatCooldownManager;
 import name.modid.access.ServerPlayerAccess;
 import name.modid.events.PlayerDamageCallback;
@@ -26,6 +27,8 @@ public abstract class ServerPlayerMixin implements ServerPlayerAccess {
     private boolean combat = false;
     @Unique
     private int ticksSinceCombat = 0;
+    @Unique
+    private boolean warned = false;
 
     @Unique
     public boolean combat_tag$inCombat() {
@@ -53,6 +56,28 @@ public abstract class ServerPlayerMixin implements ServerPlayerAccess {
         return ((float) Config.COMBAT_DURATION - ticksSinceCombat) / Config.COMBAT_DURATION;
     }
 
+    @Unique
+    public boolean combat_tag$isWarned() {
+        return warned;
+    }
+
+    @Unique
+    public void combat_tag$setWarned(boolean warned) {
+        this.warned = warned;
+    }
+
+    // The game makes a new player object on respawn and when leaving the End.
+    @Inject(method = "restoreFrom", at = @At("RETURN"))
+    private void keepState(ServerPlayer old, boolean alive, CallbackInfo ci) {
+        ServerPlayerAccess oldAccess = (ServerPlayerAccess) old;
+        warned = oldAccess.combat_tag$isWarned();
+        if (alive) {
+            combat = oldAccess.combat_tag$inCombat();
+            ticksSinceCombat = oldAccess.combat_tag$getTicks();
+        }
+        CombatBarManager.remove(old);
+    }
+
     @Inject(method = "disconnect", at = @At("HEAD"))
     public void onDisconnect(CallbackInfo ci) {
         ServerPlayer player = (ServerPlayer) (Object) this;
@@ -60,6 +85,7 @@ public abstract class ServerPlayerMixin implements ServerPlayerAccess {
         if (combat && server != null && !server.isShutdown() && !server.isCurrentlySaving() && !server.isPaused()) {
             CombatTag.logoutPunish(player);
         }
+        CombatBarManager.remove(player);
     }
 
     @Inject(method = "tick", at = @At("RETURN"))
